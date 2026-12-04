@@ -88,12 +88,19 @@ for (const name of ['go-fns.js', 'go-fns.min.js']) {
 
     if (mode === 'exports-only') sandbox.exports = {};
     vm.runInNewContext(source, sandbox, { filename, timeout: 1000 });
+    assert.equal(Object.hasOwn(sandbox, 'Functions'), false, `${name} must not create the old global (${mode})`);
+    assert.equal(
+      Object.hasOwn(sandbox.exports ?? {}, 'Functions'),
+      false,
+      `${name} retained the old exports key (${mode})`
+    );
     const api =
       amd ||
       (sandbox.module && sandbox.module.exports) ||
-      (sandbox.exports && sandbox.exports.Functions) ||
-      sandbox.Functions;
+      (sandbox.exports && sandbox.exports.goFunctions) ||
+      sandbox.goFunctions;
 
+    assert.ok(api, `${name} did not expose the API in ${mode} mode`);
     assert.deepEqual(Object.keys(api).sort(), expected);
     for (const name of expected)
       for (const property of ['async', 'result', 'resultAsync', 'right'])
@@ -120,7 +127,7 @@ for (const name of ['go-fns.js', 'go-fns.min.js']) {
       (error) => error.name === 'RangeError'
     );
     // Importing/composing does not require a timer or a DOM.
-    if (mode !== 'global' && mode !== 'worker-global') assert.equal(sandbox.Functions, undefined);
+    if (mode !== 'global' && mode !== 'worker-global') assert.equal(sandbox.goFunctions, undefined);
   }
 
   const run = spawnSync(process.execPath, ['scripts/test.js', '--test-reporter=tap', '--test-timeout=30000'], {

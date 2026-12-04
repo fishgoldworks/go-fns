@@ -1,6 +1,6 @@
 # Go Functions
 
-**A collection of JavaScript utilities for working with functions and their results.**
+**JavaScript utilities for composing and adapting functions, controlling execution and handling results.**
 
 [![Source line coverage](https://img.shields.io/badge/coverage-100%25-brightgreen.svg)](#development)
 [![Documentation](https://img.shields.io/badge/docs-100%25-brightgreen.svg)](docs/API.md)
@@ -118,13 +118,13 @@ Load Go Functions from jsDelivr or host a bundle yourself:
 - [Minified bundle](https://cdn.jsdelivr.net/npm/{{NAME}}@{{VERSION}}/dist/go-fns.min.js)
 - [Readable bundle](https://cdn.jsdelivr.net/npm/{{NAME}}@{{VERSION}}/dist/go-fns.js)
 
-The bundle exposes `Functions`:
+Both bundles expose `goFunctions`.
 
 <!-- prettier-ignore -->
 ```html
 <script src="https://cdn.jsdelivr.net/npm/{{NAME}}@{{VERSION}}/dist/go-fns.min.js"></script>
 <script>
-  const { pipe, when } = Functions;
+  const { pipe, when } = goFunctions;
   const prepareTitle = pipe(
     title => title.trim(),
     when(title => title.length === 0, () => 'Untitled')
@@ -135,7 +135,6 @@ The bundle exposes `Functions`:
 </script>
 ```
 
-Both `dist/go-fns.js` and `dist/go-fns.min.js` expose the `Functions` UMD namespace.
 The bundles also support CommonJS, AMD and Workers. A source checkout generates
 these files in `package/dist/`; installed packages contain them in `dist/`.
 Importing the library does not start timers, make network requests or access the DOM.
@@ -423,14 +422,14 @@ synchronous helpers.
 
 The [historical performance record](https://github.com/fishgoldworks/go-fns/blob/master/docs/performance.md)
 contains Node and Chromium measurements and fingerprinted baselines. Its 2.0.x
-and 2.2.x labels identify unreleased development snapshots, not published releases.
-Those original labels and measurements remain unchanged so the results can be
-reproduced. They are not measurements of version 2.0.0 or a promise of
-whole-application speedups; some workloads were slower.
+and 2.2.x labels identify unreleased development snapshots. The results apply to
+the recorded artifacts and workloads, and include cases that ran slower.
 
 See the [development guide](https://github.com/fishgoldworks/go-fns/blob/master/CONTRIBUTING.md#benchmarks-and-historical-evidence) for benchmark commands and output handling.
 
 ## Migration
+
+When upgrading from 2.0.0, use `goFunctions` in browser and Worker scripts that used the `Functions` global. See the [browser example](#browser).
 
 When upgrading from 1.0.0:
 

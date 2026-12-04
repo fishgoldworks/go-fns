@@ -64,13 +64,13 @@ then `npm link go-fns` in the consumer. Rebuild after source changes. To test a
 release candidate instead, install its tarball in the consumer:
 
 ```sh
-npm install /path/to/go-fns/artifacts/go-fns-2.0.0.tgz
+npm install /path/to/go-fns/artifacts/go-fns-2.0.1.tgz
 ```
 
 ## Release candidate verification
 
 `npm run pack:package` builds fresh output, packs `package/` once and records the
-candidate at `artifacts/go-fns-2.0.0.tgz` with its SHA-256 digest. The ignored
+candidate at `artifacts/go-fns-2.0.1.tgz` with its SHA-256 digest. The ignored
 `artifacts/` directory holds intentional release candidates. Packing alone is not
 the full verification gate; use `npm run verify:all` to prepare and verify a
 candidate for manual release review, supplying `--node8 /path/to/node-8.0.0`
@@ -96,8 +96,8 @@ checks select the archive with `npm run test:package -- --tarball /path/to/candi
 Use `--tarball` with `verify` or `verify:all` to repeat the gate on a retained candidate:
 
 ```sh
-npm run verify -- --tarball artifacts/go-fns-2.0.0.tgz --node8 /path/to/node-8.0.0
-npm run verify:all -- --tarball artifacts/go-fns-2.0.0.tgz --node8 /path/to/node-8.0.0
+npm run verify -- --tarball artifacts/go-fns-2.0.1.tgz --node8 /path/to/node-8.0.0
+npm run verify:all -- --tarball artifacts/go-fns-2.0.1.tgz --node8 /path/to/node-8.0.0
 ```
 
 Keep the retained archive outside `package/`. A supplied archive is checked before
@@ -111,7 +111,7 @@ Record the checkout revision and relevant working-tree changes alongside the dig
 selects exact existing bytes without rebuilding or repacking:
 
 ```sh
-npm run test:package -- --tarball /path/to/go-fns-2.0.0.tgz
+npm run test:package -- --tarball /path/to/go-fns-2.0.1.tgz
 ```
 
 A missing supplied tarball fails. The check inspects its inventory, installs it
@@ -149,7 +149,7 @@ After reviewing the verification results and explicitly deciding to release,
 publish the same verified tarball manually:
 
 ```sh
-npm publish artifacts/go-fns-2.0.0.tgz
+npm publish artifacts/go-fns-2.0.1.tgz
 ```
 
 Do not rebuild or repack between verification and publication. Source, declarations,

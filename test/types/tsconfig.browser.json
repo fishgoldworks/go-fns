@@ -7,6 +7,7 @@
     "removed-aliases.ts",
     "contracts.ts",
     "browser.ts",
+    "browser-global.ts",
     "additions.ts",
     "cached-and-variadic-results.ts",
     "optional-callbacks.ts",

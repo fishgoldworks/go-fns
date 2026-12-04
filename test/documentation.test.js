@@ -305,7 +305,7 @@ for (const [name, text] of Object.entries({ 'README.md': readme, 'docs/API.md': 
         ? [...block[2].matchAll(/<script>([\s\S]*?)<\/script>/g)]
             .map((match) => match[1])
             .join('\n')
-            .replace(/\bFunctions\b/g, '__api')
+            .replace(/\bgoFunctions\b/g, '__api')
         : block[2];
 
     test(name + ' example ' + (index + 1) + ' executes its annotated results', async function () {

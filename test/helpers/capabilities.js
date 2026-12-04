@@ -146,8 +146,8 @@ function loadBundle(context, filename, mode) {
   return (
     context.loaded ||
     (context.module && context.module.exports) ||
-    (context.exports && context.exports.Functions) ||
-    context.Functions
+    (context.exports && context.exports.goFunctions) ||
+    context.goFunctions
   );
 }
 

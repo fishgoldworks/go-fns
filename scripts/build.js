@@ -36,7 +36,7 @@ async function bundle(root, output) {
     output: {
       path: output,
       filename: NAME + '.js',
-      library: { name: 'Functions', type: 'umd' },
+      library: { name: 'goFunctions', type: 'umd' },
       globalObject: 'typeof globalThis !== "undefined" ? globalThis : typeof self !== "undefined" ? self : this'
     },
     plugins: [new webpack.BannerPlugin({ banner: banner(root), raw: true })]
@@ -159,8 +159,8 @@ function validate(root, output, fs) {
           : mode === 'amd'
             ? amd
             : mode === 'exports-only'
-              ? sandbox.exports.Functions
-              : sandbox.Functions;
+              ? sandbox.exports.goFunctions
+              : sandbox.goFunctions;
 
       validateApi(api, expected, filename, mode);
     }

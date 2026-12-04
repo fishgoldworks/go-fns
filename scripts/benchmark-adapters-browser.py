@@ -20,10 +20,11 @@ with sync_playwright() as p:
     try:
         page = browser.new_page()
         page.add_script_tag(path=str(entries['baseline']))
+        # The retained baseline predates the browser global rename.
         page.evaluate('window.reviewBaseline = Functions')
         page.add_script_tag(path=str(entries['candidate']))
         page.add_script_tag(path=str(workload))
-        measurement = page.evaluate('runReviewAdapterBenchmark(reviewBaseline, Functions)')
+        measurement = page.evaluate('runReviewAdapterBenchmark(reviewBaseline, goFunctions)')
         assert_unchanged(identity, entries, Path(__file__), workload)
         result = {
             'runtime': browser.version,

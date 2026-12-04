@@ -63,7 +63,7 @@ class BenchmarkDriverTests(unittest.TestCase):
                 shutil.copyfile(helper, scripts / helper.name)
             files = {
                 'package.json': '{"version":"2.0.0"}',
-                'package/dist/go-fns.min.js': 'globalThis.Functions = {};',
+                'package/dist/go-fns.min.js': 'globalThis.goFunctions = {};',
                 'benchmarks/baseline-2.0.0/dist/go-fns.min.js': 'globalThis.Functions = {};',
                 'benchmarks/baseline-2.2.0/dist/go-fns.min.js': 'globalThis.Functions = {};',
                 'benchmarks/scenarios.js': '// fixture workload',

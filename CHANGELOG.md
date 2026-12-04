@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.0.1
+
+### Fixed
+
+- Corrected the browser and Worker global to `goFunctions`. When upgrading from 2.0.0, replace `Functions` with `goFunctions` in scripts that load either bundle.
+
 ## 2.0.0
 
 ### Upgrading from 1.0.0

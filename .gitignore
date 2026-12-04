@@ -1,5 +1,4 @@
 # Dependencies and package-manager state
-__pycache__/
 node_modules/
 
 # Generated distributions and documentation
@@ -10,6 +9,7 @@ node_modules/
 # Build staging and temporary files
 .tmp/
 /.build-*/
+__pycache__/
 temp/
 
 # Coverage and local test results

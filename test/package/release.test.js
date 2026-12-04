@@ -126,9 +126,11 @@ for (const defaultCandidate of ['missing', 'stale']) {
             path.basename(file)
           )
       });
+      const defaultPath = require('../../scripts/package-layout').artifactPath(path.join(copy, 'artifacts'));
+
       if (defaultCandidate === 'stale') {
         fs.mkdirSync(path.join(copy, 'artifacts'));
-        fs.writeFileSync(path.join(copy, 'artifacts/go-fns-2.0.0.tgz'), 'obsolete default archive');
+        fs.writeFileSync(defaultPath, 'obsolete default archive');
       }
 
       const env = {
@@ -155,8 +157,6 @@ for (const defaultCandidate of ['missing', 'stale']) {
       assert.ifError(result.error);
       assert.equal(result.status, 0, result.stdout + result.stderr);
       assert.equal(require('../../scripts/check-test-output').tapSummary(result.stdout), 5);
-      const defaultPath = path.join(copy, 'artifacts/go-fns-2.0.0.tgz');
-
       if (defaultCandidate === 'stale') assert.equal(fs.readFileSync(defaultPath, 'utf8'), 'obsolete default archive');
       else assert.equal(fs.existsSync(defaultPath), false);
     } finally {

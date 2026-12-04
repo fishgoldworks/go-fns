@@ -1,6 +1,6 @@
 // TypeScript 5.4+. CommonJS exports with Node ESM interoperability.
 // Runtime validation remains authoritative for JavaScript/unknown inputs.
-export as namespace Functions;
+export as namespace goFunctions;
 
 type AnyFunction = (this: any, ...args: any[]) => any;
 type Nullish = null | undefined;
@@ -2160,7 +2160,7 @@ type ValidUnary<F extends AnyFunction> = [
   : never;
 type AsyncWhen<P extends AnyFunction, T extends AnyFunction> = (
   this: PredicateRequirements<[P, T]>['receiver'],
-  ...args: undefined extends UnaryInput<P | T> ? [value?: UnaryInput<P | T>] : [value: UnaryInput<P | T>]
+  ...args: UnaryArguments<UnaryInput<P | T>>
 ) => Promise<Awaited<UnaryInput<P | T>> | Awaited<ReturnType<T>>>;
 type AsyncConditional<P extends AnyFunction, T extends AnyFunction, F extends AnyFunction> = (
   this: PredicateRequirements<[P, T, F]>['receiver'],

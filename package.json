@@ -1,29 +1,29 @@
 {
   "name": "go-fns",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "private": true,
-  "description": "Utility functions for functions.",
+  "description": "JavaScript utilities for composing and adapting functions, controlling execution and handling results.",
   "license": "MIT",
   "author": {
     "name": "fishgoldworks",
     "url": "https://github.com/fishgoldworks"
   },
   "keywords": [
-    "function",
-    "utilities",
-    "utils",
-    "and",
-    "or",
-    "xor",
-    "nor",
-    "not",
-    "logical",
-    "connectives",
-    "async",
+    "function utilities",
+    "function composition",
     "pipeline",
-    "typescript",
-    "once",
-    "sleep"
+    "predicates",
+    "conditional transformations",
+    "callbacks",
+    "partial application",
+    "error handling",
+    "memoize",
+    "debounce",
+    "throttle",
+    "scheduling",
+    "async",
+    "javascript",
+    "typescript"
   ],
   "homepage": "https://github.com/fishgoldworks/go-fns",
   "repository": {
@@ -75,15 +75,15 @@
     "globals": "16.5.0",
     "markdown-it": "15.0.3",
     "prettier": "3.9.6",
-    "terser": "5.51.2",
+    "terser": "5.51.4",
     "typescript": "5.8.3",
     "typescript-eslint": "8.70.1",
     "webpack": "5.111.1"
   },
   "overrides": {
-    "minimatch": "11.0.4",
+    "minimatch": "11.0.10",
     "test-exclude": {
-      "glob": "14.0.3"
+      "glob": "14.0.7"
     }
   }
 }

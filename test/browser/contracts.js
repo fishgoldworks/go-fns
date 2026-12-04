@@ -2,7 +2,7 @@
 
 // Browser-only contract checks; loaded by scripts/test-browser.py without a CDN.
 window.runGoFnsBrowserContracts = async function (bundleSource) {
-  const f = window.Functions;
+  const f = window.goFunctions;
   let cases = 0,
     assertions = 0;
 
@@ -31,6 +31,11 @@ window.runGoFnsBrowserContracts = async function (bundleSource) {
       throw new Error(`${name}: ${error.message}`, { cause: error });
     }
   }
+
+  await test('browser global name', () => {
+    equal(typeof f.pipe, 'function');
+    equal(Object.hasOwn(window, 'Functions'), false);
+  });
 
   // Each iframe loses capabilities before its own bundle is evaluated.
   for (const capability of [
@@ -79,7 +84,7 @@ window.runGoFnsBrowserContracts = async function (bundleSource) {
         }
 
         host.eval(bundleSource);
-        const api = host.Functions,
+        const api = host.goFunctions,
           value = {},
           receiver = {};
 
@@ -739,7 +744,7 @@ window.runGoFnsBrowserContracts = async function (bundleSource) {
   await test('worker bundle and native timer', async () => {
     const runWorker = async function () {
       try {
-        const api = self.Functions;
+        const api = self.goFunctions;
 
         for (const name of ['not', 'and', 'or', 'when', 'ifElse', 'nor', 'xor']) {
           if (Object.prototype.hasOwnProperty.call(api[name], 'async') || typeof api[name + 'Async'] !== 'function')
@@ -1190,7 +1195,7 @@ window.runGoFnsBrowserContracts = async function (bundleSource) {
   await test('new async APIs operate in a Worker without the DOM', async () => {
     const source =
       bundleSource +
-      `\nself.onmessage=async function(){try{const f=Functions;const tap=f.tapAsync(async()=>{});const value=await f.pipeAsync(async(a,b)=>a+b,tap,x=>x*2)(2,3);const result=await f.attemptResultAsync(()=>Promise.resolve(value));await f.sleep(0);const once=f.once(()=>({}));const same=once()===once();const c=new AbortController();const pending=f.sleep(100,{signal:c.signal});c.abort('cancelled');let reason;try{await pending;}catch(error){reason=error;}self.postMessage({value:result.value,ok:result.ok,same,reason});}catch(error){self.postMessage({error:error.message});}};`;
+      `\nself.onmessage=async function(){try{const f=goFunctions;const tap=f.tapAsync(async()=>{});const value=await f.pipeAsync(async(a,b)=>a+b,tap,x=>x*2)(2,3);const result=await f.attemptResultAsync(()=>Promise.resolve(value));await f.sleep(0);const once=f.once(()=>({}));const same=once()===once();const c=new AbortController();const pending=f.sleep(100,{signal:c.signal});c.abort('cancelled');let reason;try{await pending;}catch(error){reason=error;}self.postMessage({value:result.value,ok:result.ok,same,reason});}catch(error){self.postMessage({error:error.message});}};`;
     const url = URL.createObjectURL(new Blob([source], { type: 'text/javascript' }));
     const worker = new Worker(url);
 
@@ -1564,7 +1569,7 @@ window.runGoFnsBrowserContracts = async function (bundleSource) {
   await test('all 2.2 helpers run in a Worker without a window', async () => {
     const source =
       bundleSource +
-      `\nself.onmessage=async function(){try{const f=Functions;const seen=[];const d=f.debounce(x=>seen.push(x),10);d(1);d(2);d.flush();d.cancel();const t=f.throttle(x=>x,10);const throttled=t(3);t.cancel();const fn=f.partialRight((a,b)=>a+b,2);const branch=f.ifElse(x=>x>0,f.unary(fn),()=>0);const n=f.when(x=>x<5,x=>x*2)(branch(1));const values=await f.repeatAsync(()=>n,2);self.postMessage({seen,throttled,values,partial:f.partial((a,b)=>a+b,1)(2),defaulted:f.withDefaultArgs((a,b)=>a+b,1,2)()});}catch(error){self.postMessage({error:error.message});}};`;
+      `\nself.onmessage=async function(){try{const f=goFunctions;const seen=[];const d=f.debounce(x=>seen.push(x),10);d(1);d(2);d.flush();d.cancel();const t=f.throttle(x=>x,10);const throttled=t(3);t.cancel();const fn=f.partialRight((a,b)=>a+b,2);const branch=f.ifElse(x=>x>0,f.unary(fn),()=>0);const n=f.when(x=>x<5,x=>x*2)(branch(1));const values=await f.repeatAsync(()=>n,2);self.postMessage({seen,throttled,values,partial:f.partial((a,b)=>a+b,1)(2),defaulted:f.withDefaultArgs((a,b)=>a+b,1,2)()});}catch(error){self.postMessage({error:error.message});}};`;
     const url = URL.createObjectURL(new Blob([source], { type: 'text/javascript' }));
     const worker = new Worker(url);
 

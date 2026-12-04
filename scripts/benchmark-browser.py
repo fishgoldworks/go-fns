@@ -50,7 +50,8 @@ with sync_playwright() as p:
                     page.set_content('<!doctype html><title>go-fns benchmark</title>')
                     page.add_script_tag(path=str(getattr(args, kind).resolve()))
                     page.add_script_tag(path=str(workload))
-                    result = page.evaluate('options => GoFnsBench.measure(Functions, options)', options)
+                    result = page.evaluate(
+                        'options => GoFnsBench.measure(window.goFunctions ?? window.Functions, options)', options)
                     if errors:
                         raise RuntimeError('; '.join(errors))
                     runs[kind].append(result)

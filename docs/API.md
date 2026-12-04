@@ -2,7 +2,7 @@
 
 [← Back to README](../README.md)
 
-Full API documentation for [go-fns 2.0.0](../CHANGELOG.md).
+Full API documentation for [go-fns 2.0.1](../CHANGELOG.md).
 
 [Runtime support](../README.md#runtime-support)
 

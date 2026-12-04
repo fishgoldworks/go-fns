@@ -29,7 +29,7 @@ function readMap(directory, bundle, ops) {
 
   for (const [index, url] of map.sources.entries()) {
     // Terser resolves the optional ./ segment when composing Webpack's map.
-    const name = typeof url === 'string' && /^webpack:\/\/Functions\/(?:\.\/)?(.+)$/.exec(url)?.[1];
+    const name = typeof url === 'string' && /^webpack:\/\/goFunctions\/(?:\.\/)?(.+)$/.exec(url)?.[1];
     const content = map.sourcesContent[index];
 
     if (!name || typeof content !== 'string' || sources.has(name)) {

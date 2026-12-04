@@ -23,3 +23,6 @@ temp/
 # Editor and operating-system files
 .DS_Store
 /nbproject/
+
+# Local diagnostic logs
+*.log

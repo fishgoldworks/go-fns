@@ -46,13 +46,16 @@ suite('memoize', function () {
     assert.notEqual(read('a'), first);
   });
 
-  test('bounds the default cache', () => {
+  test('retains 128 entries before evicting the oldest default cache entry', () => {
     const read = memoize(() => ({}));
-    const first = read(0);
+    const cached = Array.from({ length: 128 }, (_, key) => read(key));
 
-    for (let key = 1; key <= 128; key++) read(key);
+    for (const [key, value] of cached.entries()) {
+      assert.equal(read(key), value);
+    }
 
-    assert.notEqual(read(0), first);
+    read(128);
+    assert.notEqual(read(0), cached[0]);
   });
 
   test('retries synchronous throws, caches undefined and keeps exact rejected promises', async () => {
@@ -76,6 +79,27 @@ suite('memoize', function () {
     assert.equal(rejected(), pending);
     await assert.rejects(pending, (error) => error === reason);
     assert.equal(rejected(), pending);
+  });
+
+  test('caches a returned promise without inspecting or attaching handlers to it', () => {
+    const promise = Promise.resolve('value');
+    const inspected = [];
+
+    for (const property of ['then', 'catch', 'finally', 'constructor']) {
+      Object.defineProperty(promise, property, {
+        get() {
+          inspected.push(property);
+
+          return Promise.prototype[property];
+        }
+      });
+    }
+
+    const read = memoize(() => promise);
+
+    assert.equal(read(), promise);
+    assert.equal(read(), promise);
+    assert.deepEqual(inspected, []);
   });
 
   test('clearing inside a callback prevents that call from repopulating the cache', () => {

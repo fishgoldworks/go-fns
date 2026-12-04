@@ -1654,7 +1654,45 @@ export function withDefaultArgs<F, const Defaults extends readonly unknown[]>(
  */
 export function unary<This, Input, Value>(
   fn: (this: This, value: Input) => Value
-): (this: This, ...args: undefined extends Input ? [value?: Input] : [value: Input]) => Value;
+): (this: This, ...args: UnaryArguments<Input>) => Value;
+
+type UnaryArguments<Input> = undefined extends Input ? [value?: Input] : [value: Input];
+
+type DecimalDigit = '0' | '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9';
+
+// Track the first differing digit. A shorter integer wins regardless of that
+// comparison, and any non-digit or digit beyond the limit's width is invalid.
+type AryCapWithinLimit<
+  Cap extends string,
+  Limit extends string = '4294967295',
+  Within extends boolean | undefined = undefined
+> = Cap extends `${infer Digit extends DecimalDigit}${infer Tail}`
+  ? Limit extends `${infer LimitDigit extends DecimalDigit}${infer LimitTail}`
+    ? AryCapWithinLimit<
+        Tail,
+        LimitTail,
+        Within extends undefined
+          ? Digit extends LimitDigit
+            ? undefined
+            : '0123456789' extends `${string}${Digit}${string}${LimitDigit}${string}`
+              ? true
+              : false
+          : Within
+      >
+    : false
+  : Cap extends ''
+    ? Limit extends ''
+      ? Within extends false
+        ? false
+        : true
+      : true
+    : false;
+
+type ValidAryCap<Count extends number> = Count extends number
+  ? number extends Count
+    ? true
+    : AryCapWithinLimit<`${Count}`>
+  : never;
 
 type AryAcceptsCount<
   Args extends unknown[],
@@ -1685,7 +1723,7 @@ type AryAcceptsCount<
  */
 export function ary<This, Args extends unknown[], Value, const Count extends number>(
   fn: (this: This, ...args: Args) => Value,
-  count: Count & NoInfer<false extends AryAcceptsCount<Args, Count> ? never : unknown>
+  count: Count & NoInfer<false extends ValidAryCap<Count> | AryAcceptsCount<Args, Count> ? never : unknown>
 ): (this: This, ...args: Args) => Value;
 
 /**
@@ -1720,7 +1758,7 @@ export function memoize<This, Args extends unknown[], Value>(
 export function when<P, T, Input, Narrow extends Input, Output>(
   predicate: (this: P, value: Input) => value is Narrow,
   transform: (this: T, value: Narrow) => Output
-): (this: KnownConstraint<P> & KnownConstraint<T>, value: Input) => Input | Output;
+): (this: KnownConstraint<P> & KnownConstraint<T>, ...args: UnaryArguments<Input>) => Input | Output;
 
 /**
  * Creates a reusable function that transforms an input when a predicate passes and otherwise passes
@@ -1740,7 +1778,7 @@ export function when<P, T, Input, Narrow extends Input, Output>(
 export function when<P, T, Input, Output>(
   predicate: (this: P, value: Input) => unknown,
   transform: (this: T, value: Input) => Output
-): (this: KnownConstraint<P> & KnownConstraint<T>, value: Input) => Input | Output;
+): (this: KnownConstraint<P> & KnownConstraint<T>, ...args: UnaryArguments<Input>) => Input | Output;
 
 /**
  * Creates a reusable function that chooses between two callbacks based on a predicate result.

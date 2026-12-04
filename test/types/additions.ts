@@ -110,6 +110,31 @@ const narrowed = when(
   (x) => x.length
 );
 const narrowResult: string | null | number = narrowed(null);
+const optionalInput = when(
+  (value?: string) => value === undefined,
+  (value?: string) => value ?? 'fallback'
+);
+const omittedOptional: string | undefined = optionalInput();
+const explicitOptional: string | undefined = optionalInput(undefined);
+
+// @ts-expect-error Optional inputs still reject an incompatible value.
+optionalInput(42);
+// @ts-expect-error A concrete required input still cannot be omitted.
+stringWrapper();
+const optionalGuard = when(
+  function (this: { prefix: string }, value?: string): value is string {
+    return value?.startsWith(this.prefix) === true;
+  },
+  function (this: { multiplier: number }, value) {
+    return value.length * this.multiplier;
+  }
+);
+const sharedOwner = { prefix: 'a', multiplier: 2 };
+const guardedOptional: string | number | undefined = optionalGuard.call(sharedOwner);
+
+// @ts-expect-error Omitting the input cannot omit a required receiver property.
+optionalGuard.call({ prefix: 'a' });
+void [omittedOptional, explicitOptional, guardedOptional];
 const choose: string | number = ifElse(
   (x: number, y: number) => x > y,
   (x, y) => x + y,

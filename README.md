@@ -48,17 +48,15 @@ yarn add go-fns
 | Environment | Requirement |
 | --- | --- |
 | CommonJS | Node.js 8.0.0 or later, including function subpaths and existing public `src/` imports. |
-| ES modules | Node.js 14.13.0 or later, or Node.js 12.20.0+ within 12.x, for both default and named imports. Root imports use CommonJS interoperability. Function subpaths have native ES module entries. |
+| ES modules | Node.js 14.13.0 or later, or Node.js 12.x from 12.20.0, for default and named imports. |
 | Browser | Modern browsers with `Reflect.apply`, `Number.isInteger`, `Number.isFinite`, promises and async functions. |
-| Cancellation | [`sleep`](docs/API.md#sleepmilliseconds-options) accepts an AbortSignal-compatible object supplied by the host; native `AbortController` and `AbortSignal` constructors are optional. |
 
-`performance` and its `now` method are optional: schedulers fall back to `Date.now()`.
-Timer operations need host timers; importing the library and using unrelated functions do not.
-The host can be exposed through `globalThis`, `self`, `global` or `window`; no individual
-alias is mandatory. See [Optional host capabilities](docs/API.md#optional-host-capabilities)
-for fallback and failure behaviour.
+- **Module entry points.** Root imports use CommonJS interoperability. Function subpaths have native ES module entries.
+- **Cancellation.** [`sleep`](docs/API.md#sleepmilliseconds-options) accepts a host-supplied AbortSignal-compatible object. Native `AbortController` and `AbortSignal` constructors are optional.
+- **Optional host capabilities.** Schedulers fall back to `Date.now()` when `performance` or its `now` method is unavailable. Only timer operations require host timers. The library accepts any of `globalThis`, `self`, `global` or `window` as the host alias. See [optional host capabilities](docs/API.md#optional-host-capabilities) for fallback and failure behaviour.
+- **Polyfills.** The package installs no global polyfills.
 
-The library installs no global polyfills. See [Development](#development) for the separate contributor runtime requirement.
+See [Development](#development) for contributor requirements.
 
 ## Usage
 
@@ -75,8 +73,8 @@ const prepareTitle = pipe(
   when(title => title.length === 0, () => 'Untitled')
 );
 
-prepareTitle('  Draft  ');     // => "Draft"
-prepareTitle('   ');           // => "Untitled"
+prepareTitle('  Draft  ');   // => "Draft"
+prepareTitle('   ');         // => "Untitled"
 ```
 
 A default import (`import Functions from 'go-fns'`) exposes the complete public API object. The package entry is CommonJS; Node loads these ES module imports through its CommonJS interoperability.
@@ -92,8 +90,8 @@ const prepareTitle = pipe(
   when(title => title.length === 0, () => 'Untitled')
 );
 
-prepareTitle('  Draft  ');     // => "Draft"
-prepareTitle('   ');           // => "Untitled"
+prepareTitle('  Draft  ');   // => "Draft"
+prepareTitle('   ');         // => "Untitled"
 ```
 
 ### Function subpaths
@@ -112,8 +110,8 @@ const prepareTitle = pipe(
   when(title => title.length === 0, () => 'Untitled')
 );
 
-prepareTitle('  Draft  ');     // => "Draft"
-prepareTitle('   ');           // => "Untitled"
+prepareTitle('  Draft  ');   // => "Draft"
+prepareTitle('   ');         // => "Untitled"
 ```
 
 These entries share function identity with named root imports
@@ -123,18 +121,17 @@ with or without `.js`, remain supported, including `go-fns/src/pipe` and
 
 ### Browser
 
-Load Go Functions from jsDelivr or host a bundle yourself:
-
 - [Minified bundle](https://cdn.jsdelivr.net/npm/go-fns@2.0.1/dist/go-fns.min.js)
 - [Readable bundle](https://cdn.jsdelivr.net/npm/go-fns@2.0.1/dist/go-fns.js)
 
-Both bundles expose `goFunctions`.
+Both bundles expose [`goFunctions`](docs/API.md#api-summary) when loaded with a script tag.
 
 <!-- prettier-ignore -->
 ```html
 <script src="https://cdn.jsdelivr.net/npm/go-fns@2.0.1/dist/go-fns.min.js"></script>
 <script>
   const { pipe, when } = goFunctions;
+
   const prepareTitle = pipe(
     title => title.trim(),
     when(title => title.length === 0, () => 'Untitled')
@@ -145,9 +142,9 @@ Both bundles expose `goFunctions`.
 </script>
 ```
 
-The bundles also support CommonJS, AMD and Workers. A source checkout generates
-these files in `package/dist/`; installed packages contain them in `dist/`.
-Importing the library does not start timers, make network requests or access the DOM.
+Both bundles support CommonJS and AMD loaders and include source maps and licence notices.
+
+In a classic worker, load either bundle with `importScripts()` and use `self.goFunctions`. Exports-only loaders expose `exports.goFunctions`.
 
 ## Common tasks
 
@@ -157,9 +154,12 @@ Importing the library does not start timers, make network requests or access the
 | [Choose a conditional helper](#choose-a-conditional-helper) | [`applyIf`](docs/API.md#applyifvalue-condition-transform), [`when`](docs/API.md#whenpredicate-transform), [`ifElse`](docs/API.md#ifelsepredicate-ontrue-onfalse) |
 | [Observe a pipeline](#observe-a-pipeline) | [`pipe`](docs/API.md#pipefns), [`tap`](docs/API.md#tapobserver), [`tapAsync`](docs/API.md#tapasyncobserver) |
 | [Combine predicates](#combine-predicates) | [`and`](docs/API.md#andfns), [`or`](docs/API.md#orfns), [`not`](docs/API.md#notfn), [`nor`](docs/API.md#norfns), [`xor`](docs/API.md#xorfns) |
-| [Handle values and callback outcomes](#handle-values-and-callback-outcomes) | [`result`](docs/API.md#resultvalue-args), [`attemptResult`](docs/API.md#attemptresultfn-args), [`attemptResultAsync`](docs/API.md#attemptresultasyncfn-args), [`attempt`](docs/API.md#attemptfn-args) |
+| [Handle invalid JSON](#handle-invalid-json) | [`attemptResult`](docs/API.md#attemptresultfn-args) |
+| [Resolve a fixed or computed title](#resolve-a-fixed-or-computed-title) | [`result`](docs/API.md#resultvalue-args) |
 | [Supply defaults to an existing function](#supply-defaults-to-an-existing-function) | [`withDefaultArgs`](docs/API.md#withdefaultargsfn-defaultargs) |
-| [Choose a scheduling helper](#choose-a-scheduling-helper) | [`delay`](docs/API.md#delayfn-milliseconds-args), [`sleep`](docs/API.md#sleepmilliseconds-options), [`debounce`](docs/API.md#debouncefn-milliseconds-options), [`throttle`](docs/API.md#throttlefn-milliseconds-options) |
+| [Reuse a cart summary](#reuse-a-cart-summary) | [`memoize`](docs/API.md#memoizefn-options) |
+| [Search after typing pauses](#search-after-typing-pauses) | [`debounce`](docs/API.md#debouncefn-milliseconds-options) |
+| [Ignore repeated refresh clicks](#ignore-repeated-refresh-clicks) | [`throttle`](docs/API.md#throttlefn-milliseconds-options) |
 
 ### Choose a conditional helper
 
@@ -229,27 +229,35 @@ canEdit({ active: true, role: 'admin', locked: false }); // => true
 canEdit({ active: true, role: 'admin', locked: true });  // => false
 ```
 
-### Handle values and callback outcomes
+### Handle invalid JSON
 
-[`result(value, ...args)`](docs/API.md#resultvalue-args) accepts a fixed value or a callback that computes one.
-It returns the value unchanged or calls the callback once and propagates any throw.
-To use a function as the value, pass a callback that returns it.
-
-Use [`attemptResult`](docs/API.md#attemptresultfn-args) to distinguish a normal return from a throw, or
-[`attemptResultAsync`](docs/API.md#attemptresultasyncfn-args) to capture a promise rejection as well. Both use `ok` to
-identify the outcome. [`attempt`](docs/API.md#attemptfn-args) returns the raw value in either case.
+Call [`attemptResult`](docs/API.md#attemptresultfn-args) with `JSON.parse` and the settings text to capture syntax errors. Check `ok` before reading the parsed `value` or the captured `error`.
 
 <!-- prettier-ignore -->
 ```javascript
-import { attempt, attemptResult } from 'go-fns';
+import { attemptResult } from 'go-fns';
 
-const error = new Error('Unavailable');
-const returnError = () => error;
-const throwError = () => { throw error; };
+const valid = attemptResult(JSON.parse, '{"theme":"dark"}');
+const malformed = attemptResult(JSON.parse, '{"theme":}');
 
-attempt(returnError) === attempt(throwError); // => true
-attemptResult(returnError);                  // => { ok: true, value: error }
-attemptResult(throwError);                   // => { ok: false, error }
+valid;                                  // => { ok: true, value: { theme: 'dark' } }
+malformed.ok;                           // => false
+malformed.error instanceof SyntaxError; // => true
+```
+
+### Resolve a fixed or computed title
+
+Use [`result`](docs/API.md#resultvalue-args) when a title option accepts a fixed string or a function that computes the title from the draft.
+
+<!-- prettier-ignore -->
+```javascript
+import { result } from 'go-fns';
+
+const draft = { subject: 'Launch plan' };
+const draftTitle = ({ subject }) => 'Draft: ' + subject;
+
+result('Untitled', draft);   // => 'Untitled'
+result(draftTitle, draft);   // => 'Draft: Launch plan'
 ```
 
 ### Supply defaults to an existing function
@@ -270,49 +278,82 @@ createEntryWithDefaults(0, '');               // => { count: 0, level: '' }
 
 Defaults are captured once and retained by reference. The wrapper forwards its caller's `this`, extra arguments and callback result unchanged. See the [API reference](docs/API.md#withdefaultargsfn-defaultargs) for argument counts, native default initialisers and the [typing limits](docs/API.md#positional-default-arguments).
 
-### Choose a scheduling helper
+### Reuse a cart summary
 
-Use [`delay`](docs/API.md#delayfn-milliseconds-args) to schedule a callback and get its timer handle.
-Await [`sleep`](docs/API.md#sleepmilliseconds-options) to pause the current async operation.
+Use [`memoize`](docs/API.md#memoizefn-options) when the cart and checkout views both need the same summary. Pass the same items array while its contents are unchanged, and create a new array when the cart changes.
 
 <!-- prettier-ignore -->
 ```javascript
-import { delay, sleep } from 'go-fns';
+import { memoize } from 'go-fns';
+
+const summariseCart = memoize(items => ({
+  totalCents: items.reduce((sum, item) => sum + item.quantity * item.unitPriceCents, 0)
+}));
+
+const items = [{ quantity: 2, unitPriceCents: 1200 }];
+const summary = summariseCart(items);
+
+summary.totalCents;                       // => 2400
+summariseCart(items) === summary;         // => true
+
+const updatedItems = [...items, { quantity: 1, unitPriceCents: 500 }];
+summariseCart(updatedItems).totalCents;   // => 2900
+```
+
+### Search after typing pauses
+
+Call the same [`debounce`](docs/API.md#debouncefn-milliseconds-options) wrapper on each input change. The search starts after a pause and uses the latest query.
+
+<!-- prettier-ignore -->
+```javascript
+import { debounce } from 'go-fns';
 
 async function main() {
-  const messages = [];
-  const reminder = delay(() => messages.push('Reminder'), 10);
-  clearTimeout(reminder); // Cancel the scheduled callback.
+  const queries = [];
+  const searched = new Promise(resolve => {
+    const search = debounce(query => {
+      queries.push(query);
+      resolve();
+    }, 250);
 
-  await sleep(20);
-  messages.push('Resumed');
-  messages;                    // => ['Resumed']
+    search('c');
+    search('ca');
+    search('cat');
+  });
+
+  queries;   // => []
+  await searched;
+  queries;   // => ['cat']
 }
 
 main();
 ```
 
-By default, [`debounce`](docs/API.md#debouncefn-milliseconds-options) waits for a pause in activity,
-while [`throttle`](docs/API.md#throttlefn-milliseconds-options) limits how often work starts while calls continue.
+### Ignore repeated refresh clicks
+
+Use [`throttle`](docs/API.md#throttlefn-milliseconds-options) to start refreshing on the first click. Set `trailing: false` to discard extra clicks during the cooldown.
 
 <!-- prettier-ignore -->
 ```javascript
-import { debounce, throttle } from 'go-fns';
+import { throttle } from 'go-fns';
 
-const searches = [];
-const search = debounce(text => searches.push(text), 1000);
-search('c');
-search('cat');
-searches;                      // => []
-search.flush(); // Run the latest search immediately for this example.
-searches;                      // => ['cat']
+async function main() {
+  let requests = 0;
+  const refresh = throttle(() => {
+    requests += 1;
+    return Promise.resolve('Dashboard updated');
+  }, 1000, { trailing: false });
 
-const progress = [];
-const report = throttle(value => progress.push(value), 1000);
-report(10);
-report(20);
-report.cancel(); // Discard the pending trailing report.
-progress;                      // => [10]
+  const firstRefresh = refresh();
+  refresh();
+  refresh();
+
+  requests;            // => 1
+  await firstRefresh;  // => 'Dashboard updated'
+  refresh.cancel(); // Clear the example's cooldown timer.
+}
+
+main();
 ```
 
 See [scheduler results and cancellation](#scheduler-results-and-cancellation) for the rules on awaiting and cancelling work.
@@ -378,7 +419,7 @@ See the **[full API documentation](docs/API.md)** for parameters, return values,
 | [`attemptResultAsync(fn, ...args)`](docs/API.md#attemptresultasyncfn-args) | Invokes a callback, awaits its result and reports success or failure in a result object. | **`Promise<Result<Awaited<T>>>`**<br><br>A promise resolving to a success object with the awaited value, or a failure object with the thrown or rejected value. |
 | [`once(fn)`](docs/API.md#oncefn) | Creates a function that invokes its callback at most once and caches the first outcome. | **`Function`** — `(...args) => T`<br><br>A wrapper that caches the first returned value or promise, or rethrows the first thrown value on subsequent calls. |
 | [`memoize(fn, options?)`](docs/API.md#memoizefn-options) | Reuses results for matching receivers and complete argument lists. | **`Function`** — `(...args) => T`<br><br>A wrapper that returns a cached or freshly computed result and provides [`clear()`](docs/API.md#memoizedfnclear). |
-| [`memoizedFn.clear()`](docs/API.md#memoizedfnclear) | Clears all cached results from the function returned by `memoize`. | **`undefined`**<br><br>`undefined` after clearing the cache. |
+| [`memoizedFn.clear()`](docs/API.md#memoizedfnclear) | Clears all cached results from the function returned by [`memoize`](docs/API.md#memoizefn-options). | **`undefined`**<br><br>`undefined` after clearing the cache. |
 | [`repeat(fn, count?, ...args)`](docs/API.md#repeatfn-count-args) | Invokes a callback a specified number of times synchronously and collects its results. | **`T[]`**<br><br>A fresh array containing each synchronous callback result in invocation order. |
 | [`repeatAsync(fn, count?, ...args)`](docs/API.md#repeatasyncfn-count-args) | Invokes a callback a specified number of times sequentially, awaiting each result. | **`Promise<Awaited<T>[]>`**<br><br>A promise resolving to a fresh array of sequentially awaited callback results in invocation order. |
 
@@ -399,7 +440,7 @@ See the **[full API documentation](docs/API.md)** for parameters, return values,
 
 `memoizedFn`, `debouncedFn` and `throttledFn` refer to the functions returned by [`memoize`](docs/API.md#memoizefn-options), [`debounce`](docs/API.md#debouncefn-milliseconds-options) and [`throttle`](docs/API.md#throttlefn-milliseconds-options), respectively.
 
-The public API includes standalone functions and the documented methods on returned wrappers. A `?` marks an optional parameter. `T` denotes a callback or branch result and `V` the input value type; async result helpers await their results. Signatures summarise call shapes; the full declarations preserve argument and receiver constraints. `TimerHandle` follows the host timer type. See [TypeScript](docs/API.md#typescript) for inference and receiver requirements.
+The public API includes standalone functions and the documented methods on returned wrappers. A `?` marks an optional parameter. `T` denotes a callback or branch result and `V` the input value type; async result helpers await their results. Signatures summarise call shapes; the full declarations preserve argument and receiver constraints. [`TimerHandle`](docs/API.md#delayfn-milliseconds-args) follows the host timer type. See [TypeScript](docs/API.md#typescript) for inference and receiver requirements.
 
 ## Behaviour
 
@@ -464,15 +505,11 @@ empty-input, timing and argument-adaptation contracts.
 
 TypeScript declarations are included; no separate `@types` package is required.
 
-The declarations infer callback inputs and results and retain argument and receiver requirements. They support default and named imports, CommonJS imports, individual function paths and existing public `src/` module paths.
+The declarations infer callback inputs and results and retain argument and receiver requirements. Dense pipelines infer up to eight stages. Dynamic, overloaded and highly polymorphic callbacks may need typed adapters. Declarations cover the root, public function subpaths and existing public `src/` module paths.
 
-For named function-subpath imports, use `Node16`, `NodeNext` or `Bundler` module resolution. Legacy `Node` resolution supports CommonJS and default function imports with the configured interop setting; use named root imports for that resolution mode.
+Consumer declarations require TypeScript 5.4 or later. Named function-subpath imports require Node16, NodeNext or Bundler resolution. With legacy `node` resolution, use named root imports, CommonJS imports or default function imports with interop enabled.
 
-Consumer declarations support TypeScript 5.4 or later. See the [typing contracts and tested compiler versions](docs/API.md#typescript) for inference and receiver limitations.
-
-For mixed `import`/`require` projects using `module: "preserve"` with
-`moduleResolution: "bundler"`, use TypeScript 5.8.3 or later. TypeScript 5.4.5 has
-an import-order-dependent resolution limitation for function subpaths in that configuration.
+Use TypeScript 5.8.3 or later for mixed `import` and `require` projects with `module: "preserve"` and `moduleResolution: "bundler"`. On TypeScript 5.4.5, a preceding `require` import can cause a named function-subpath import to resolve through its CommonJS declaration. Use NodeNext resolution or an ESM-only Bundler project with that compiler.
 
 ```typescript
 import { pipe, pipeAsync, attemptResult, type Result } from 'go-fns';
@@ -497,43 +534,37 @@ if (result.ok) {
 }
 ```
 
-Dense pipelines infer up to eight stages; dynamic, overloaded and highly polymorphic
-callbacks may need typed adapters. See [TypeScript in the full reference](docs/API.md#typescript)
-for inference, receiver and timer-handle limits.
+See [TypeScript in the full reference](docs/API.md#typescript) for the tested compilers and the inference, receiver and timer-handle contracts.
 
 ## Performance
 
-The synchronous invocation paths avoid unnecessary argument arrays; partial
-application wrappers also avoid an intermediate rest-array/concat pair. Async
-helpers have separate implementations and do not add promise checks to the
-synchronous helpers.
+Reuse pipeline and partial application wrappers when the same callbacks and arguments are used repeatedly. Synchronous helpers call their callbacks without promise checks. Asynchronous pipelines await stages in sequence, so their latency includes the time taken by each stage.
 
-The [historical performance record](https://github.com/fishgoldworks/go-fns/blob/master/docs/performance.md)
-contains Node and Chromium measurements and fingerprinted baselines. Its 2.0.x
-and 2.2.x labels identify unreleased development snapshots. The results apply to
-the recorded artifacts and workloads, and include cases that ran slower.
-
-See the [development guide](https://github.com/fishgoldworks/go-fns/blob/master/CONTRIBUTING.md#benchmarks-and-historical-evidence) for benchmark commands and output handling.
+See the [benchmark commands and output guidance](https://github.com/fishgoldworks/go-fns/blob/master/CONTRIBUTING.md#benchmarks-and-historical-evidence) and the [historical performance record](https://github.com/fishgoldworks/go-fns/blob/master/docs/performance.md) for Node and Chromium workloads and measured baselines. The 2.0.x and 2.2.x labels in that record identify unreleased development snapshots. Results apply to the recorded artifacts and workloads and include cases that ran slower.
 
 ## Migration
 
-When upgrading from 2.0.0, use `goFunctions` in browser and Worker scripts that used the `Functions` global. See the [browser example](#browser).
+This change applies when upgrading from 2.0.0 to 2.0.1.
 
-When upgrading from 1.0.0:
+- Replace the `Functions` global with `goFunctions` in [browser](#browser) and Worker scripts. Use `exports.goFunctions` in exports-only UMD loaders.
 
-- Use Node.js 8.0.0 or later for CommonJS; check the [requirements for other formats](#runtime-support).
+See the [2.0.1 changelog entry](CHANGELOG.md#201) for release details.
+
+These changes apply when upgrading from 1.0.0 to 2.x.
+
+- Use Node.js 8.0.0 or later for CommonJS. See [Runtime support](#runtime-support) for other formats.
 - Bind callbacks that need a fixed `this`. Wrappers from [`pipe`](docs/API.md#pipefns), [`spread`](docs/API.md#spreadfn) and predicate combinators now forward the caller's exact receiver.
-- Use non-negative integer counts for [`repeat`](docs/API.md#repeatfn-count-args); strings and fractions now fail before the callback runs.
-- Handle invalid required callbacks as `TypeError`; validation no longer coerces inputs or preserves the former error message text.
+- Use non-negative integer counts for [`repeat`](docs/API.md#repeatfn-count-args). Strings and fractions fail before the callback runs.
+- Handle invalid required callbacks as `TypeError`. Update error handling that relied on the old message text.
 - Replace internal helper imports with application-owned validation and use [public function imports](#function-subpaths).
-- If using the included declarations, use TypeScript 5.4 or later and review the [declaration and resolution requirements](#typescript).
-- For local installs, build and install `package/` or the verified tarball instead of the private development root.
+- Use TypeScript 5.4 or later for the included declarations. Review the [declaration and resolution requirements](#typescript).
+- For local installs, build and install `package/` or the verified tarball.
 
-See the [complete 1.0.0 upgrade steps](CHANGELOG.md#upgrading-from-100) for receiver rules, removed import paths and examples.
+See the [1.0.0 upgrade steps](CHANGELOG.md#upgrading-from-100) for receiver rules, removed import paths and examples.
 
 ## Development
 
-Use npm for development. Contributor tools require Node.js 22.16.0 or later, excluding Node.js 23. This requirement is separate from [consumer runtime support](#runtime-support).
+Use npm for development. Contributor tools require Node.js 22.16.0 or later on the 22.x line, or Node.js 24.0.0 or later. Contributor checks use TypeScript 5.8.3. See [Runtime support](#runtime-support) for consumer requirements.
 
 ```sh
 npm ci
@@ -543,26 +574,24 @@ npm test
 
 Edit `scripts/README.template.md` and `scripts/API.template.md`. `npm run build` regenerates `README.md` and `docs/API.md`, then assembles the consumer package under `package/`, including the browser bundles in `package/dist/`. Use `npm run docs` for documentation-only updates.
 
-`npm run test:docs` checks both generated files, links, public API coverage, executable examples and TypeScript snippets. Both documents ship with the package. The installed-package checks run the CommonJS examples on the selected consumer runtimes, including Node.js 8.0.0 in the standard gate.
-
-Run the complete standard gate with the exact Node.js 8.0.0 consumer executable:
+Run the standard gate with an exact Node.js 8.0.0 consumer executable.
 
 ```sh
 npm run verify -- --node8 /path/to/node-8.0.0
 ```
 
-`npm run verify` builds and packs one candidate, then checks lint, formatting, generated documentation, source coverage, declarations, build recovery, tooling, package contents and installed consumers. `npm run verify:all` adds Chromium, Firefox and WebKit checks against the same archive, including the browser bundles and README example. `GO_FNS_NODE8` can supply the exact executable instead of `--node8`.
+`npm run verify` builds and packs one candidate, then checks lint, formatting, generated documentation and examples, source coverage, declarations, build recovery, tooling, package contents and installed consumers. `npm run verify:all` takes the same runtime flag and adds Chromium, Firefox and WebKit checks against the same archive, including the browser bundles and README example. `GO_FNS_NODE8` can supply the exact executable in place of `--node8`. See [browser setup](https://github.com/fishgoldworks/go-fns/blob/master/CONTRIBUTING.md#browser-tooling) for the required Python and Playwright tooling.
 
-The coverage badge measures executable source-line coverage. The documentation badge measures public API reference coverage. Neither badge guarantees correctness for every input. See the [development guide](https://github.com/fishgoldworks/go-fns/blob/master/CONTRIBUTING.md)
-for coverage scope, exact-runtime checks, build recovery, local package use,
-browser setup, release procedures and benchmark commands.
+The coverage badge measures executable source-line coverage. The documentation badge measures public API reference coverage. Neither badge guarantees correctness for every input.
+
+See the [development guide](https://github.com/fishgoldworks/go-fns/blob/master/CONTRIBUTING.md) for local installation, build recovery and release verification.
 
 ## Further reading
 
-- [Full API documentation](docs/API.md): parameters, return values, errors, examples and shared contracts.
-- [Development guide](https://github.com/fishgoldworks/go-fns/blob/master/CONTRIBUTING.md): contributor setup, verification, build, release and benchmark procedures.
-- [Changelog](CHANGELOG.md): releases and migration notes.
-- [Historical performance record](https://github.com/fishgoldworks/go-fns/blob/master/docs/performance.md): workloads and baseline results.
+- [Full API documentation](docs/API.md) covers signatures, parameters, return values, errors and examples.
+- [Changelog](CHANGELOG.md) records release changes and migration notes.
+- [Development guide](https://github.com/fishgoldworks/go-fns/blob/master/CONTRIBUTING.md) covers contributor setup, verification, release and benchmark procedures.
+- [Historical performance record](https://github.com/fishgoldworks/go-fns/blob/master/docs/performance.md) documents benchmark workloads and baseline results.
 
 ## Licence
 

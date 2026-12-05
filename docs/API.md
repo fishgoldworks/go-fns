@@ -79,7 +79,7 @@ Full API documentation for [go-fns 2.0.1](../CHANGELOG.md).
 | [`attemptResultAsync(fn, ...args)`](#attemptresultasyncfn-args) | Invokes a callback, awaits its result and reports success or failure in a result object. | **`Promise<Result<Awaited<T>>>`**<br><br>A promise resolving to a success object with the awaited value, or a failure object with the thrown or rejected value. |
 | [`once(fn)`](#oncefn) | Creates a function that invokes its callback at most once and caches the first outcome. | **`Function`** — `(...args) => T`<br><br>A wrapper that caches the first returned value or promise, or rethrows the first thrown value on subsequent calls. |
 | [`memoize(fn, options?)`](#memoizefn-options) | Reuses results for matching receivers and complete argument lists. | **`Function`** — `(...args) => T`<br><br>A wrapper that returns a cached or freshly computed result and provides [`clear()`](#memoizedfnclear). |
-| [`memoizedFn.clear()`](#memoizedfnclear) | Clears all cached results from the function returned by `memoize`. | **`undefined`**<br><br>`undefined` after clearing the cache. |
+| [`memoizedFn.clear()`](#memoizedfnclear) | Clears all cached results from the function returned by [`memoize`](#memoizefn-options). | **`undefined`**<br><br>`undefined` after clearing the cache. |
 | [`repeat(fn, count?, ...args)`](#repeatfn-count-args) | Invokes a callback a specified number of times synchronously and collects its results. | **`T[]`**<br><br>A fresh array containing each synchronous callback result in invocation order. |
 | [`repeatAsync(fn, count?, ...args)`](#repeatasyncfn-count-args) | Invokes a callback a specified number of times sequentially, awaiting each result. | **`Promise<Awaited<T>[]>`**<br><br>A promise resolving to a fresh array of sequentially awaited callback results in invocation order. |
 
@@ -104,7 +104,7 @@ Full API documentation for [go-fns 2.0.1](../CHANGELOG.md).
 
 `memoizedFn`, `debouncedFn` and `throttledFn` refer to the functions returned by [`memoize`](#memoizefn-options), [`debounce`](#debouncefn-milliseconds-options) and [`throttle`](#throttlefn-milliseconds-options), respectively.
 
-The public API includes standalone functions and the documented methods on returned wrappers. A `?` marks an optional parameter. `T` denotes a callback or branch result and `V` the input value type; async result helpers await their results. Signatures summarise call shapes; the full declarations preserve argument and receiver constraints. `TimerHandle` follows the host timer type. See [TypeScript](#typescript) for inference and receiver requirements.
+The public API includes standalone functions and the documented methods on returned wrappers. A `?` marks an optional parameter. `T` denotes a callback or branch result and `V` the input value type; async result helpers await their results. Signatures summarise call shapes; the full declarations preserve argument and receiver constraints. [`TimerHandle`](#delayfn-milliseconds-args) follows the host timer type. See [TypeScript](#typescript) for inference and receiver requirements.
 <!-- summary-notes:end -->
 
 ## Composition and observation
@@ -1468,7 +1468,7 @@ result(() => inner) === inner;               // => true
 
 Callbacks are ordinary function calls: the caller's receiver is not forwarded. Strict callbacks receive `undefined`; non-strict callbacks retain JavaScript's normal receiver coercion. Bind methods that require an object receiver. Use `result(() => method.call(owner))` when explicit invocation is clearer.
 
-[`result`](#resultvalue-args) returns a raw value and propagates errors. [`attemptResult`](#attemptresultfn-args) instead requires a callback and returns a success/failure object. TypeScript checks the callable branches of value/function unions; overloaded or structurally complex callbacks may need a single-signature wrapper. When explicitly passing `undefined` to a defaulted parameter, annotate any required callback parameters if inference cannot establish their types. Constructor-only values and unbound callbacks with explicit receiver requirements are rejected by the declarations. **Since:** 2.0.0.
+`result` returns a raw value and propagates errors. [`attemptResult`](#attemptresultfn-args) instead requires a callback and returns a success/failure object. TypeScript checks the callable branches of value/function unions; overloaded or structurally complex callbacks may need a single-signature wrapper. When explicitly passing `undefined` to a defaulted parameter, annotate any required callback parameters if inference cannot establish their types. Constructor-only values and unbound callbacks with explicit receiver requirements are rejected by the declarations. **Since:** 2.0.0.
 
 ---
 
@@ -1674,7 +1674,7 @@ main();
 
 The result is a wrapper that caches exact returned values, including `undefined` and
 promises. A synchronous throw is cached and rethrown unchanged. Rejected promises
-remain cached too; [`once`](#oncefn) is not retry-until-success. The wrapper does not inspect
+remain cached too; `once` is not retry-until-success. The wrapper does not inspect
 or attach handlers to returned promises, so callers still handle rejections.
 
 Calling the wrapper recursively before the first callback returns throws a
@@ -2005,7 +2005,7 @@ updateSearch.cancel(); // Cleanup; does not undo a completed callback.
 
 **Returned wrapper methods**
 
-The methods below belong to the returned [`debounce`](#debouncefn-milliseconds-options) wrapper. Each takes no
+The methods below belong to the returned `debounce` wrapper. Each takes no
 arguments and can be called separately from the wrapper. A callback return value is available as soon as the callback returns, even when it is a promise that has not settled.
 
 ---
@@ -2151,7 +2151,7 @@ savePosition.cancel();
 
 **Returned wrapper methods**
 
-The methods below belong to the returned [`throttle`](#throttlefn-milliseconds-options) wrapper. Each takes no
+The methods below belong to the returned `throttle` wrapper. Each takes no
 arguments and can be called separately from the wrapper. A callback return value is available as soon as the callback returns, even when it is a promise that has not settled.
 
 ---
@@ -2525,7 +2525,7 @@ Unions passed to direct execution helpers must satisfy every possible callback's
 arguments; a valid union member cannot hide an invalid alternative.
 Receiver requirements are retained. For [`attempt`](#attemptfn-args), the result type is `unknown`
 because arbitrary thrown values cannot be distinguished from successful results.
-`Result<T>` provides safe narrowing instead. Heterogeneous [`spread`](#spreadfn) inputs require
+[`Result<T>`](#attemptresultfn-args) provides safe narrowing instead. Heterogeneous [`spread`](#spreadfn) inputs require
 correctly typed tuples, including any required prefix or suffix. Only homogeneous
 variadic callbacks without required positional slots also accept typed object
 array-likes. Primitive strings are rejected even though they satisfy TypeScript's

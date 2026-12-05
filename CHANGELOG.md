@@ -4,7 +4,9 @@
 
 ### Fixed
 
-- Corrected the browser and Worker global to `goFunctions`. When upgrading from 2.0.0, replace `Functions` with `goFunctions` in scripts that load either bundle.
+- Renamed the browser and Worker global from `Functions` to `goFunctions`. When upgrading from 2.0.0, update scripts that use the global and change `exports.Functions` to `exports.goFunctions` in exports-only UMD loaders.
+- Updated the TypeScript declarations for [`when`](docs/API.md#whenpredicate-transform) to allow omitting the input when its type accepts `undefined`.
+- Updated the TypeScript declarations for [`ary`](docs/API.md#aryfn-count) to reject literal caps outside the supported integer range of 0 to 4,294,967,295.
 
 ## 2.0.0
 

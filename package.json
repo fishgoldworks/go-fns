@@ -2,7 +2,7 @@
   "name": "go-fns",
   "version": "2.0.1",
   "private": true,
-  "description": "JavaScript utilities for composing and adapting functions, controlling execution and handling results.",
+  "description": "Function utilities for composition, adaptation and execution control.",
   "license": "MIT",
   "author": {
     "name": "fishgoldworks",
